@@ -1890,6 +1890,7 @@ class ChipSelectDialog(QDialog):
 		QDialog.__init__(self, parent)
 		self.setWindowTitle("Select chip")
 		self.setLayout(QGridLayout(self))
+		self.resize(800, 400)
 
 		groupBox = QGroupBox("Chip type", self)
 		groupBox.setLayout(QGridLayout(groupBox))
