@@ -1,0 +1,30 @@
+#!/bin/sh
+
+test_run()
+{
+	toprammer_layout_silent --device TOP2049 --package gal22v10dip24 --only-insert
+	toprammer_layout_silent --device TOP2049 --package DIP24 --vcc 24 --gnd 12 --only-insert
+	test_jedec
+}
+
+test_jedec()
+{
+	echo "        JEDEC file parser"
+	cd "$basedir/.." || die "Failed to chdir"
+	python3 - <<EOF || die "JEDEC test  <<<FAILED>>>"
+from libtoprammer.jedec import JedecFile
+from libtoprammer.util import TOPException
+
+fuses = [ 1, 0, 1, 1, 0, 0, 0, 0, 1, 1 ]
+assert JedecFile.parse(JedecFile(fuses).generate("x", 24, 4)).fuses == fuses
+# No STX/ETX, default fuse state, wrapped fuse list
+assert JedecFile.parse(b"x* QF6* F1* L0001 00\n0*").fuses == [1, 0, 0, 0, 1, 1]
+for bad in (b"x*QF4*F0*L0000 1111*C0000*", b"x*QF4*L0000 11*",
+	    b"x*QF2*F0*L0001 11*", b"garbage"):
+	try:
+		JedecFile.parse(bad)
+	except TOPException:
+		continue
+	raise AssertionError(bad)
+EOF
+}

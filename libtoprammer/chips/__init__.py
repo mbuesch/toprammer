@@ -17,6 +17,7 @@ from .attiny26dip20 import *
 from .attiny45dip8 import *
 from .attiny85dip8 import *
 from .attinyx61dip20 import *
+from .gal22v10dip24 import *
 from .hm62256dip28 import *
 from .m24cxxdip8 import *
 from .m8cissp import *

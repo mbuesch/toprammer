@@ -19,6 +19,23 @@ The following chips are supported.
 - HM62256 SRAM (logic testing)
 - M24c01, M24c02, M24c04, M24c08, M24c16 I2C EEPROM
 - M2764A EPROM
+- Lattice GAL22V10D (experimental, see below)
+
+## GAL devices
+
+The GAL configuration is exchanged as a JEDEC (`.jed`) fuse map file
+through the EEPROM read/write actions:
+
+```sh
+toprammer -c gal22v10dip24 -e backup.jed    # Read
+toprammer -c gal22v10dip24 -E design.jed    # Erase, write and verify
+toprammer -c gal22v10dip24 -x               # Erase
+```
+
+The programming voltage and timing are taken from the electronic signature of
+the chip. The voltage can be overridden with `-C vpp_voltage=11.5`.
+Programming the security fuse is not supported.
+Atmel ATF22V10 devices are not supported.
 
 Support for the following chips has been contributed by third party.
 That means they are supposed to work correctly, but do not receive the regular release testing procedure.
