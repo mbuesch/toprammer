@@ -2356,10 +2356,11 @@ class MainWindow(QMainWindow):
 		self.setMenuBar(QMenuBar(self))
 
 		menu = QMenu("&File", self)
-		menu.addAction("&Load buffer...", self.loadBuffer)
-		menu.addAction("&Save buffer...", self.saveBuffer)
+		menu.addAction(getIcon("open"), "&Load buffer...", self.loadBuffer)
+		menu.addAction(getIcon("save"), "&Save buffer...", self.saveBuffer)
 		menu.addSeparator()
-		menu.addAction("&Exit", self.close)
+		menu.addAction(self.style().standardIcon(QStyle.StandardPixmap.SP_DialogCloseButton),
+			       "&Exit", self.close)
 		self.menuBar().addMenu(menu)
 
 		self.runMenu = QMenu("&Run", self)
@@ -2367,14 +2368,17 @@ class MainWindow(QMainWindow):
 		self.menuBar().addMenu(self.runMenu)
 
 		menu = QMenu("&Programmer", self)
-		menu.addAction("&Universal logic tester...", self.startUnitest)
+		menu.addAction(getIcon("chip"), "&Universal logic tester...", self.startUnitest)
 		menu.addSeparator()
-		menu.addAction("Select &programmer...", self.selectProgrammer)
-		menu.addAction("&Send raw command...", self.sendRawCommand)
+		menu.addAction(self.style().standardIcon(QStyle.StandardPixmap.SP_ComputerIcon),
+			       "Select &programmer...", self.selectProgrammer)
+		menu.addAction(self.style().standardIcon(QStyle.StandardPixmap.SP_FileDialogDetailedView),
+			       "&Send raw command...", self.sendRawCommand)
 		self.menuBar().addMenu(menu)
 
 		menu = QMenu("&Help", self)
-		menu.addAction("&About", self.showAbout)
+		menu.addAction(self.style().standardIcon(QStyle.StandardPixmap.SP_MessageBoxInformation),
+			       "&About", self.showAbout)
 		self.menuBar().addMenu(menu)
 
 		self.bufferTab = BufferTabWidget(self)
@@ -2395,26 +2399,26 @@ class MainWindow(QMainWindow):
 		menu = self.runMenu
 		menu.clear()
 
-		menu.addAction("&Select chip", self.selectChip)
+		menu.addAction(getIcon("chip"), "&Select chip", self.selectChip)
 		menu.addSeparator()
 
-		a = menu.addAction("&Read chip", self.readChip)
+		a = menu.addAction(getIcon("up"), "&Read chip", self.readChip)
 		a.setEnabled(chipSupportFlags != 0)
-		a = menu.addAction("&Erase", self.eraseChip)
+		a = menu.addAction(getIcon("erase"), "&Erase", self.eraseChip)
 		a.setEnabled(bool(chipSupportFlags & Chip.SUPPORT_ERASE))
-		a = menu.addAction("Write &program memory", self.writeChipProgmem)
+		a = menu.addAction(getIcon("memory"), "Write &program memory", self.writeChipProgmem)
 		a.setEnabled(bool(chipSupportFlags & Chip.SUPPORT_PROGMEMWRITE))
-		a = menu.addAction("Write (E)EP&ROM", self.writeChipEeprom)
+		a = menu.addAction(getIcon("memory"), "Write (E)EP&ROM", self.writeChipEeprom)
 		a.setEnabled(bool(chipSupportFlags & Chip.SUPPORT_EEPROMWRITE))
-		a = menu.addAction("Write &fuses", self.writeChipFuses)
+		a = menu.addAction(getIcon("memory"), "Write &fuses", self.writeChipFuses)
 		a.setEnabled(bool(chipSupportFlags & Chip.SUPPORT_FUSEWRITE))
-		a = menu.addAction("Write &lock bits", self.writeChipLockbits)
+		a = menu.addAction(getIcon("lock"), "Write &lock bits", self.writeChipLockbits)
 		a.setEnabled(bool(chipSupportFlags & Chip.SUPPORT_LOCKWRITE))
-		a = menu.addAction("Write R&AM", self.writeRam)
+		a = menu.addAction(getIcon("memory"), "Write R&AM", self.writeRam)
 		a.setEnabled(bool(chipSupportFlags & Chip.SUPPORT_RAMWRITE))
-		a = menu.addAction("Run &Unit-test", self.runTest)
+		a = menu.addAction(getIcon("test"), "Run &Unit-test", self.runTest)
 		a.setEnabled(bool(chipSupportFlags & Chip.SUPPORT_TEST))
-		a = menu.addAction("&Verify whole chip", self.verifyChip)
+		a = menu.addAction(getIcon("verify"), "&Verify whole chip", self.verifyChip)
 		a.setEnabled(chipSupportFlags != 0)
 
 	def event(self, e):
@@ -2889,6 +2893,7 @@ class MainWindow(QMainWindow):
 		self.guiUpdateEnable()
 
 def main():
+	QApplication.setAttribute(Qt.ApplicationAttribute.AA_DontShowIconsInMenus, False)
 	app = QApplication(sys.argv)
 	mainwnd = MainWindow()
 	mainwnd.show()
