@@ -155,7 +155,7 @@ module attiny26dip20(data, ale, write, read, zif);
 	bufif0(zif[13], dut_data[6], !dut_oe);	/* PA6, DATA6 */
 	bufif0(zif[14], dut_data[5], !dut_oe);	/* PA5, DATA5 */
 	bufif0(zif[15], dut_data[4], !dut_oe);	/* PA4, DATA4 */
-	bufif0(zif[16], low, high);		/* AVCC: externally connected to VCC */
+	bufif0(zif[16], low, high);		/* AVCC */
 	bufif0(zif[17], low, low);		/* GND */
 	bufif0(zif[18], dut_data[3], !dut_oe);	/* PA3, DATA3 */
 	bufif0(zif[19], dut_data[2], !dut_oe);	/* PA2, DATA2 */

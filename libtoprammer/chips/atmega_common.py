@@ -25,6 +25,7 @@ from libtoprammer.chip import *
 
 class Chip_ATMega_common(Chip):
 	pageDataAutoLatch = False
+	eepromPageDataAutoLatch = False
 
 	# The Atmel Mega programming commands
 	CMD_CHIPERASE		= 0x80 # Chip Erase
@@ -153,19 +154,19 @@ class Chip_ATMega_common(Chip):
 		self.__enterPM()
 
 		self.progressMeterInit("Writing EEPROM", self.eepromPages)
-		if self.pageDataAutoLatch:
+		if self.eepromPageDataAutoLatch:
 			self.__loadCommand(self.CMD_WRITEEEPROM)
 		for page in range(0, self.eepromPages):
 			self.progressMeter(page)
 			for byte in range(0, self.eepromPageSize):
 				addr = (page * self.eepromPageSize) + byte
-				if self.pageDataAutoLatch:
+				if self.eepromPageDataAutoLatch:
 					self.__loadAddrLow(addr)
 				else:
 					self.__loadCommand(self.CMD_WRITEEEPROM)
 					self.__loadAddr(addr)
 				self.__loadDataLow(image[addr])
-				if not self.pageDataAutoLatch:
+				if not self.eepromPageDataAutoLatch:
 					self.__pulsePAGEL()
 			self.__setBS1(0)
 			self.__pulseWR()
@@ -204,9 +205,9 @@ class Chip_ATMega_common(Chip):
 
 		if len(image) >= 3:
 			self.__loadCommand(self.CMD_WRITEFUSE)
-			self.__setBS2(1)
 			self.__loadDataLow(byte2int(image[2]))
 			self.__setBS1(0)
+			self.__setBS2(1)
 			self.__pulseWR()
 			self.__waitForRDY()
 

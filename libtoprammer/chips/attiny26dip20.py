@@ -25,6 +25,7 @@ from .atmega_common import *
 
 class Chip_ATTiny26DIP20(Chip_ATMega_common):
 	pageDataAutoLatch = True
+	eepromPageDataAutoLatch = True
 
 	def __init__(self):
 		Chip_ATMega_common.__init__(self,
@@ -80,6 +81,5 @@ ChipDescription(
 	runtimeID = (0x0002, 0x01),
 	chipVendors = "Atmel",
 	description = "AtTiny26",
-	packages = ( ("DIP20", ""), ),
-	comment = "Special ZIF position; VCC-to-AVCC jumper (ZIF pins 32 and 16) required"
+	packages = ( ("DIP20", ""), )
 )

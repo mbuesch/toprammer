@@ -1,0 +1,33 @@
+#!/bin/sh
+
+test_init()
+{
+	request_DUT "attiny861dip20" || return 1
+	return 0
+}
+
+test_run()
+{
+	toprammer --read-sig "$tmpfile"
+	compare_file_to_hex "$tmpfile" "1E930D" || die "signature mismatch"
+	toprammer --erase
+
+	toprammer --write-prog "$testfile_8k"
+	toprammer --read-prog "$tmpfile"
+	compare_files "$testfile_8k" "$tmpfile" || die "progmem mismatch"
+
+	toprammer --write-eeprom "$testfile_512"
+	toprammer --read-eeprom "$tmpfile"
+	compare_files "$testfile_512" "$tmpfile" || die "EEPROM mismatch"
+
+	echo "0x0000: E2DFFE" | toprammer -I ahex --write-fuse -
+	toprammer --read-fuse "$tmpfile"
+	compare_file_to_hex "$tmpfile" "E2DFFE" || die "fuses mismatch"
+	echo "0x0000: 62DFFF" | toprammer -I ahex --write-fuse -
+	toprammer --read-fuse "$tmpfile"
+	compare_file_to_hex "$tmpfile" "62DFFF" || die "fuse restore mismatch"
+
+	toprammer --read-lock "$tmpfile"
+	compare_file_to_hex "$tmpfile" "FF" || die "lockbits mismatch"
+	toprammer --write-lock "$tmpfile"
+}
