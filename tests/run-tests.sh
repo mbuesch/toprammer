@@ -263,6 +263,7 @@ if [ -z "$scriptpaths" ]; then
 	# Run all scripts
 	for device in $(ls "$basedir"); do
 		[ -d "$basedir/$device" ] || continue
+		[ "$device" = "__pycache__" ] && continue
 		[ "$device" = "generic" ] || request_TOP "$device" || continue
 
 		for testscript in $(ls "$basedir/$device"); do
