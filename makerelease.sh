@@ -18,11 +18,9 @@ done
 hook_get_version()
 {
 	local file="$1/libtoprammer/main.py"
-	local major="$(cat "$file" | grep -e VERSION_MAJOR | head -n1 | cut -d'=' -f2)"
-	local minor="$(cat "$file" | grep -e VERSION_MINOR | head -n1 | cut -d'=' -f2)"
-	[ -n "$major" -a -n "$minor" ] ||\
+	version="$(sed -n 's/^[[:space:]]*VERSION[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' "$file" | head -n1)"
+	[ -n "$version" ] ||\
 		die "Failed to get version"
-	version="$(printf '%d.%d' "$major" "$minor")"
 }
 
 project=toprammer

@@ -24,9 +24,7 @@ if sys.version_info[0] < 3:
 	sys.exit(1)
 
 # TOPrammer version stamp
-VERSION_MAJOR	= 0
-VERSION_MINOR	= 20
-VERSION = "%d.%d" % (VERSION_MAJOR, VERSION_MINOR)
+VERSION = "0.20"
 
 
 from .bitfile import *
