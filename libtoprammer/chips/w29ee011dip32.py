@@ -3,6 +3,7 @@
 #
 #    Winbond W29EE011 DIP32
 #    Winbond W29EE011 PLCC32 (inside 1:1 PLCC32->DIP32 adapter)
+#    SST SST29EE010 DIP32 / PLCC32
 #
 #    Copyright (c) 2010 Michael Buesch <m@bues.ch>
 #
@@ -249,6 +250,17 @@ ChipDescription(
 	chipType = ChipDescription.TYPE_EEPROM,
 	chipVendors = "Winbond",
 	description = "W29EE011 EEPROM",
+	packages = ( ("DIP32", ""), ("PLCC32", "Use 1:1 PLCC32->DIP32 adapter"), ),
+)
+
+ChipDescription(
+	Chip_w29ee011dip32,
+	bitfile = "w29ee011dip32",
+	chipID = "sst29ee010dip32",
+	runtimeID = (0x0009, 0x01),
+	chipType = ChipDescription.TYPE_EEPROM,
+	chipVendors = "SST",
+	description = "SST29EE010 EEPROM",
 	packages = ( ("DIP32", ""), ("PLCC32", "Use 1:1 PLCC32->DIP32 adapter"), ),
 	broken = True,
 )
