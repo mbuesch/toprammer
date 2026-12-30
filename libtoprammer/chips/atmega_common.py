@@ -24,6 +24,8 @@ from libtoprammer.chip import *
 
 
 class Chip_ATMega_common(Chip):
+	pageDataAutoLatch = False
+
 	# The Atmel Mega programming commands
 	CMD_CHIPERASE		= 0x80 # Chip Erase
 	CMD_WRITEFUSE		= 0x40 # Write Fuse Bits
@@ -100,20 +102,30 @@ class Chip_ATMega_common(Chip):
 		self.__enterPM()
 
 		self.progressMeterInit("Writing Flash", self.flashPages)
+		if self.pageDataAutoLatch:
+			self.__loadCommand(self.CMD_WRITEFLASH)
 		for page in range(0, self.flashPages):
 			self.progressMeter(page)
 			for word in range(0, self.flashPageSize):
-				self.__loadCommand(self.CMD_WRITEFLASH)
 				addr = (page * self.flashPageSize) + word
-				self.__loadAddr(addr)
+				if self.pageDataAutoLatch:
+					self.__loadAddrLow(addr)
+				else:
+					self.__loadCommand(self.CMD_WRITEFLASH)
+					self.__loadAddr(addr)
 				addr *= 2
 				data = image[addr : addr + 2]
 				self.__loadData(byte2int(data[0]) | (byte2int(data[1]) << 8))
-				self.__setBS1(1)
-				self.__pulsePAGEL()
+				if not self.pageDataAutoLatch:
+					self.__setBS1(1)
+					self.__pulsePAGEL()
+			if self.pageDataAutoLatch:
+				self.__loadAddrHigh((page * self.flashPageSize) >> 8)
 			self.__setBS1(0)
 			self.__pulseWR()
 			self.__waitForRDY()
+		if self.pageDataAutoLatch:
+			self.__loadCommand(0)
 		self.progressMeterFinish()
 
 	def readEEPROM(self):
@@ -141,14 +153,20 @@ class Chip_ATMega_common(Chip):
 		self.__enterPM()
 
 		self.progressMeterInit("Writing EEPROM", self.eepromPages)
+		if self.pageDataAutoLatch:
+			self.__loadCommand(self.CMD_WRITEEEPROM)
 		for page in range(0, self.eepromPages):
 			self.progressMeter(page)
 			for byte in range(0, self.eepromPageSize):
-				self.__loadCommand(self.CMD_WRITEEEPROM)
 				addr = (page * self.eepromPageSize) + byte
-				self.__loadAddr(addr)
+				if self.pageDataAutoLatch:
+					self.__loadAddrLow(addr)
+				else:
+					self.__loadCommand(self.CMD_WRITEEEPROM)
+					self.__loadAddr(addr)
 				self.__loadDataLow(image[addr])
-				self.__pulsePAGEL()
+				if not self.pageDataAutoLatch:
+					self.__pulsePAGEL()
 			self.__setBS1(0)
 			self.__pulseWR()
 			self.__waitForRDY()
@@ -257,6 +275,22 @@ class Chip_ATMega_common(Chip):
 
 	def __enterPM(self):
 		"Enter HV programming mode."
+		self._enterParallelProgrammingMode()
+
+		(signature, calibration) = self.__readSigAndCalib()
+		if signature != self.signature:
+			msg = "Unexpected device signature. " +\
+			      "Want %02X%02X%02X, but got %02X%02X%02X" % \
+				(byte2int(self.signature[0]), byte2int(self.signature[1]),
+				 byte2int(self.signature[2]),
+				 byte2int(signature[0]), byte2int(signature[1]),
+				 byte2int(signature[2]))
+			if self.top.getForceLevel() >= 1:
+				self.printWarning(msg)
+			else:
+				self.throwError(msg)
+
+	def _enterParallelProgrammingMode(self):
 		self.applyVPP(False)
 		self.applyVCC(False)
 		self.applyGND(True)
@@ -291,19 +325,6 @@ class Chip_ATMega_common(Chip):
 		self.applyVPP(True)
 
 		self.__setOE(1)
-
-		(signature, calibration) = self.__readSigAndCalib()
-		if signature != self.signature:
-			msg = "Unexpected device signature. " +\
-			      "Want %02X%02X%02X, but got %02X%02X%02X" % \
-				(byte2int(self.signature[0]), byte2int(self.signature[1]),
-				 byte2int(self.signature[2]),
-				 byte2int(signature[0]), byte2int(signature[1]),
-				 byte2int(signature[2]))
-			if self.top.getForceLevel() >= 1:
-				self.printWarning(msg)
-			else:
-				self.throwError(msg)
 
 	def __readWordToStatusReg(self):
 		"""Read a data word from the DUT into the status register."""

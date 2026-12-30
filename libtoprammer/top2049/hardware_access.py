@@ -142,11 +142,15 @@ class HardwareAccess(HardwareAccessUSB):
 		self.queueCommand(cmd)
 		self.delay(0.01)
 
-	def loadVPPLayout(self, layout):
-		"Load the VPP configuration into the shift registers."
+	def queueVPPLayout(self, layout):
+		"Queue the VPP shift-register configuration without a delay."
 		cmd = int2byte(0x0E) + int2byte(0x14) +\
 		      int2byte(layout) + int2byte(0)
 		self.queueCommand(cmd)
+
+	def loadVPPLayout(self, layout):
+		"Load the VPP configuration into the shift registers."
+		self.queueVPPLayout(layout)
 		self.delay(0.01)
 		self.flushCommands(0.15)
 
@@ -158,11 +162,15 @@ class HardwareAccess(HardwareAccessUSB):
 		self.queueCommand(cmd)
 		self.delay(0.01)
 
-	def loadVCCLayout(self, layout):
-		"Load the VCC configuration into the shift registers."
+	def queueVCCLayout(self, layout):
+		"Queue the VCC shift-register configuration without a delay."
 		cmd = int2byte(0x0E) + int2byte(0x15) +\
 		      int2byte(layout) + int2byte(0)
 		self.queueCommand(cmd)
+
+	def loadVCCLayout(self, layout):
+		"Load the VCC configuration into the shift registers."
+		self.queueVCCLayout(layout)
 		self.delay(0.01)
 		self.flushCommands(0.15)
 

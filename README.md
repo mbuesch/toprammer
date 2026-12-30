@@ -8,6 +8,7 @@ The following chips are supported.
 - 74hc4094 (logic testing)
 - Atmel AtTiny13
 - Atmel AtTiny25, AtTiny45, AtTiny85
+- Atmel AtTiny26 (requires a jumper between ZIF pins 32 and 16)
 - Atmel AtMega32
 - Atmel AtMega8
 - Atmel AtMega48, AtMega48P

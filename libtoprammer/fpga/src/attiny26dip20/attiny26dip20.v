@@ -42,8 +42,7 @@ module attiny26dip20(data, ale, write, read, zif);
 	reg [7:0] dut_data;
 	reg dut_vpp_en;
 	reg dut_vpp;
-	reg dut_vcc_en;
-	reg dut_vcc;
+	reg dut_vcc_discharge;
 
 	/* Constant lo/hi */
 	wire low, high;
@@ -62,8 +61,7 @@ module attiny26dip20(data, ale, write, read, zif);
 		dut_data <= 0;
 		dut_vpp_en <= 0;
 		dut_vpp <= 0;
-		dut_vcc_en <= 0;
-		dut_vcc <= 0;
+		dut_vcc_discharge <= 0;
 	end
 
 	always @(negedge ale) begin
@@ -76,11 +74,10 @@ module attiny26dip20(data, ale, write, read, zif);
 			/* Data write */
 			dut_data <= data;
 		end
-		8'h11: begin /* VCC/VPP control */
+		8'h11: begin /* RESET and VCC discharge control */
 			dut_vpp_en <= data[0];
 			dut_vpp <= data[1];
-			dut_vcc_en <= data[2];
-			dut_vcc <= data[3];
+			dut_vcc_discharge <= data[2];
 		end
 		8'h12: begin
 			/* Control pin access */
@@ -130,7 +127,9 @@ module attiny26dip20(data, ale, write, read, zif);
 		8'h12: begin
 			/* Status read */
 			read_data[0] <= zif[36];	/* RDY */
-			read_data[7:1] <= 0;
+			read_data[1] <= zif[16];	/* AVCC input */
+			read_data[2] <= zif[32];	/* VCC input */
+			read_data[7:3] <= 0;
 		end
 
 		8'hFD: read_data <= `RUNTIME_ID & 16'hFF;
@@ -156,7 +155,7 @@ module attiny26dip20(data, ale, write, read, zif);
 	bufif0(zif[13], dut_data[6], !dut_oe);	/* PA6, DATA6 */
 	bufif0(zif[14], dut_data[5], !dut_oe);	/* PA5, DATA5 */
 	bufif0(zif[15], dut_data[4], !dut_oe);	/* PA4, DATA4 */
-	bufif0(zif[16], dut_vcc, !dut_vcc_en);	/* AVCC */
+	bufif0(zif[16], low, high);		/* AVCC: externally connected to VCC */
 	bufif0(zif[17], low, low);		/* GND */
 	bufif0(zif[18], dut_data[3], !dut_oe);	/* PA3, DATA3 */
 	bufif0(zif[19], dut_data[2], !dut_oe);	/* PA2, DATA2 */
@@ -172,7 +171,7 @@ module attiny26dip20(data, ale, write, read, zif);
 	bufif0(zif[29], dut_xa0, low);		/* PB1, XA0 */
 	bufif0(zif[30], dut_xa1_bs2, low);	/* PB2, XA1/BS2 */
 	bufif0(zif[31], dut_pagel_bs1, low);	/* PB3, PAGEL/BS1 */
-	bufif0(zif[32], dut_vcc, !dut_vcc_en);	/* VCC */
+	bufif0(zif[32], low, !dut_vcc_discharge); /* VCC: discharge only */
 	bufif0(zif[33], low, low);		/* GND */
 	bufif0(zif[34], dut_xtal, low);		/* PB4, XTAL1 */
 	bufif0(zif[35], dut_oe, low);		/* PB5, XTAL2, /OE */

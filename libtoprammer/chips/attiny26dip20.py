@@ -24,6 +24,8 @@ from .atmega_common import *
 
 
 class Chip_ATTiny26DIP20(Chip_ATMega_common):
+	pageDataAutoLatch = True
+
 	def __init__(self):
 		Chip_ATMega_common.__init__(self,
 			chipPackage = "DIP20",
@@ -37,6 +39,41 @@ class Chip_ATTiny26DIP20(Chip_ATMega_common):
 			eepromPages = 32,
 			fuseBytes = 2)
 
+	def _enterParallelProgrammingMode(self):
+		if self.top.hw.synchronous:
+			self.throwError("ATtiny26 programming requires command queuing.", always=True)
+		vccLayout, _ = self.generator.getVCCLayout()
+		vppLayouts = self.generator.getVPPLayouts()
+		if len(vppLayouts) != 1:
+			self.throwError("ATtiny26 requires a single RESET voltage layout.", always=True)
+		vppLayout, _ = vppLayouts[0]
+
+		self.applyVPP(False)
+		self.applyVCC(False)
+		self.applyGND(True)
+
+		# Discharge VCC and RESET while their supply routes are disconnected.
+		self.top.cmdFPGAWrite(0x11, 0x05)
+		self.top.cmdFPGAWrite(0x10, 0)
+		for pin in (2, 3, 4, 5, 6, 7):
+			self.top.cmdFPGAWrite(0x12, pin)
+		self.top.cmdSetVCCVoltage(5)
+		self.top.cmdSetVPPVoltage(5)
+		self.top.hostDelay(0.1)
+
+		# These commands and their on-device delays must fit in one USB packet.
+		self.top.cmdFPGAWrite(0x11, 0x01)
+		self.top.hw.queueVCCLayout(vccLayout)
+		self.top.cmdDelay(0.001)
+		self.top.cmdFPGAWrite(0x11, 0)
+		self.top.hw.queueVPPLayout(vppLayout)
+		self.top.cmdDelay(0.001)
+		self.top.cmdSetVPPVoltage(12)
+		self.top.hostDelay(0.01)
+
+		self.top.cmdFPGAWrite(0x12, 0x83) # WR high
+		self.top.cmdFPGAWrite(0x12, 0x82) # OE high
+
 ChipDescription(
 	Chip_ATTiny26DIP20,
 	bitfile = "attiny26dip20",
@@ -44,6 +81,5 @@ ChipDescription(
 	chipVendors = "Atmel",
 	description = "AtTiny26",
 	packages = ( ("DIP20", ""), ),
-	comment = "Special ZIF position",
-	broken = True
+	comment = "Special ZIF position; VCC-to-AVCC jumper (ZIF pins 32 and 16) required"
 )
