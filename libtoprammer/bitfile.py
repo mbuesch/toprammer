@@ -19,13 +19,7 @@
 """
 
 import sys
-try:
-	import pkg_resources
-except ImportError:
-	print("Failed to import the 'pkg_resources' Python module.")
-	print("'pkg_resources' is part of the Python 'setuptools' package.")
-	print("On Debian Linux run:  apt-get install python3-pkg-resources")
-	sys.exit(1)
+from importlib.resources import files
 
 from libtoprammer.util import *
 
@@ -70,12 +64,16 @@ class Bitfile:
 
 	def parseFile(self, filename):
 		try:
-			fd = open(filename, "rb")
-			data = fd.read()
-			fd.close()
-		except (IOError) as e:
-			raise BitfileException("Failed to read \"" + filename + "\": " + e.strerror)
-		self.filename = filename
+			if hasattr(filename, "open"):
+				with filename.open("rb") as fd:
+					data = fd.read()
+			else:
+				with open(filename, "rb") as fd:
+					data = fd.read()
+		except (IOError, OSError) as e:
+			raise BitfileException("Failed to read \"%s\": %s" %
+					       (filename, e.strerror or str(e)))
+		self.filename = str(filename)
 		self.__parse(data)
 
 	def __parse(self, data):
@@ -144,9 +142,8 @@ def bitfileFind(filename):
 		fullpath = path + "/" + filename
 		if __probeFile(fullpath):
 			return fullpath
-	fullpath = pkg_resources.resource_filename("libtoprammer",
-						   "fpga/bin/" + filename)
-	if __probeFile(fullpath):
+	fullpath = files("libtoprammer").joinpath("fpga").joinpath("bin").joinpath(filename)
+	if fullpath.is_file():
 		return fullpath
 	return None
 

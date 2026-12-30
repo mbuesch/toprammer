@@ -107,7 +107,7 @@ Dependencies
 \end_layout
 
 \begin_layout Itemize
-Python 3.7 or later is required
+Python 3.9 or later is required
 \end_layout
 
 \begin_layout LyX-Code
@@ -120,14 +120,6 @@ python3-usb module is required:
 
 \begin_layout LyX-Code
 https://pypi.org/project/pyusb/
-\end_layout
-
-\begin_layout Itemize
-python3-pkg-resources module is required 'pkg_resources' is part of the Python 'setuptools' package.
-\end_layout
-
-\begin_layout LyX-Code
-https://pypi.org/project/setuptools/
 \end_layout
 
 \begin_layout Itemize

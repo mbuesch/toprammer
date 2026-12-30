@@ -27,6 +27,7 @@ import sys
 import time
 import html
 import configparser
+from importlib.resources import files
 try:
 	from PyQt6.QtCore import *
 	from PyQt6.QtGui import *
@@ -51,12 +52,16 @@ def stringRemoveChars(string, chars):
 def htmlEscape(plaintext):
 	return html.escape(plaintext, True)
 
-def getIconPath(name):
-	return pkg_resources.resource_filename("libtoprammer",
-					       "icons/" + name + ".png")
+def getIconPixmap(name):
+	resource = files("libtoprammer").joinpath("icons").joinpath(
+		name + ".png")
+	pixmap = QPixmap()
+	if not pixmap.loadFromData(resource.read_bytes()):
+		raise RuntimeError("Failed to load icon resource: %s" % resource)
+	return pixmap
 
 def getIcon(name):
-	return QIcon(getIconPath(name))
+	return QIcon(getIconPixmap(name))
 
 class Wrapper:
 	def __init__(self, obj):
@@ -1149,14 +1154,14 @@ class Console(QDockWidget):
 		if self.statusUpdateBlocked:
 			return
 		if status == self.STAT_OK:
-			path = getIconPath("ok")
+			pixmap = getIconPixmap("ok")
 		elif status == self.STAT_ERROR:
-			path = getIconPath("error")
+			pixmap = getIconPixmap("error")
 		elif status == self.STAT_PROGRESS:
-			path = getIconPath("progress")
+			pixmap = getIconPixmap("progress")
 		else:
 			assert(0)
-		self.statusLabel.setPixmap(QPixmap(path))
+		self.statusLabel.setPixmap(pixmap)
 
 	def __commitText(self):
 		limit = 100

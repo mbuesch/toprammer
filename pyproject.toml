@@ -5,6 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "toprammer"
 dynamic = ["version"]
+requires-python = ">=3.9"
 description = "TOP2049 Open Source programming suite"
 readme = { text = "Toprammer is an Opensource software for the TOP2049 universal programmer.", content-type = "text/plain" }
 authors = [
@@ -19,7 +20,10 @@ keywords = [
 	"microcontroller",
 	"burner",
 ]
-dependencies = ["PyQt6", "pyusb"]
+dependencies = [
+	"PyQt6",
+	"pyusb",
+]
 classifiers = [
 	"Development Status :: 5 - Production/Stable",
 	"Environment :: Console",
