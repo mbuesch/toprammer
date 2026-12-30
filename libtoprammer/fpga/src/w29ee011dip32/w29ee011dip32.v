@@ -46,10 +46,11 @@ module w29ee011dip32(data, ale, write, read, osc_in, zif);
 	reg [1:0] prog_busy;
 	reg [3:0] prog_command;
 	reg [3:0] prog_state;
-	reg [16:0] prog_addr;
+	reg [16:7] prog_addr;		/* Page address */
 	parameter WRITE_BUF_SIZE = 128;
 	reg [7:0] write_buf[0:WRITE_BUF_SIZE-1];
 	//synthesis attribute ram_style write_buf block;
+	reg [7:0] write_buf_data;	/* Block RAM output register */
 	reg [7:0] write_buf_count;
 	reg [7:0] write_buf_iter;
 	parameter JEDEC_BUF_SIZE = 6;
@@ -64,7 +65,6 @@ module w29ee011dip32(data, ale, write, read, osc_in, zif);
 	reg [16:0] dut_read_addr;
 	wire [16:0] dut_addr;
 	reg [7:0] dut_jedec_data;
-	reg [7:0] dut_write_data;
 	wire [7:0] dut_data;
 	reg dut_ce;
 	reg dut_oe;
@@ -95,7 +95,6 @@ module w29ee011dip32(data, ale, write, read, osc_in, zif);
 		dut_write_addr <= 0;
 		dut_read_addr <= 0;
 		dut_jedec_data <= 0;
-		dut_write_data <= 0;
 		dut_ce <= 1;
 		dut_oe <= 1;
 		dut_we <= 1;
@@ -103,6 +102,13 @@ module w29ee011dip32(data, ale, write, read, osc_in, zif);
 
 	`define DELAY_1US	delay_count <= (24 * 1) - 1
 	`define DELAY_350US	delay_count <= (24 * 350) - 1
+
+	/* Keep the block RAM read port separate from the state machine.
+	 * Otherwise the synthesized RAM returns the data of the next address.
+	 * write_buf_iter is stable long enough before the data is used. */
+	always @(posedge osc) begin
+		write_buf_data <= write_buf[write_buf_iter];
+	end
 
 	always @(posedge osc) begin
 		if (delay_count == 0) begin
@@ -130,33 +136,29 @@ module w29ee011dip32(data, ale, write, read, osc_in, zif);
 						`DELAY_1US;
 					end
 					2: begin
-						if (write_buf_count == 0) begin
-							/* Done. No payload. */
+						if (write_buf_iter == write_buf_count) begin
+							/* Done. No payload or all of it written. */
 							prog_state <= 5;
 							`DELAY_350US;
 						end else begin
 							prog_state <= 3;
 							in_jedec <= 0;
-							dut_write_addr <= prog_addr;
+							/* The payload start address is page aligned. */
+							dut_write_addr <= {prog_addr[16:7], write_buf_iter[6:0]};
 						end
 					end
 					3: begin
-						dut_write_data <= write_buf[write_buf_iter];
 						dut_we <= 0;
-						write_buf_iter <= write_buf_iter + 1;
 						prog_state <= 4;
 						`DELAY_1US;
 					end
 					4: begin
 						dut_we <= 1;
-						if (write_buf_iter == write_buf_count) begin
-							prog_state <= 5;
-							`DELAY_350US;
-						end else begin
-							dut_write_addr <= dut_write_addr + 1;
-							prog_state <= 3;
-							`DELAY_1US;
-						end
+						/* Advance after the rising edge of #WE.
+						 * The chip latches the data on that edge. */
+						write_buf_iter <= write_buf_iter + 1;
+						prog_state <= 2;
+						`DELAY_1US;
 					end
 					5: begin
 						/* Done. The final delay for the actual operation to
@@ -190,7 +192,7 @@ module w29ee011dip32(data, ale, write, read, osc_in, zif);
 			write_buf_count <= 0;
 		end
 		8'h14: begin /* Write start address low */
-			prog_addr[7:0] <= data;
+			prog_addr[7] <= data[7]; /* Bits 6-0 are zero (page aligned) */
 		end
 		8'h15: begin /* Write start address med */
 			prog_addr[15:8] <= data;
@@ -248,7 +250,7 @@ module w29ee011dip32(data, ale, write, read, osc_in, zif);
 	end
 
 	assign dut_addr = (prog_busy[0] == prog_busy[1]) ? dut_read_addr : dut_write_addr;
-	assign dut_data = in_jedec ? dut_jedec_data : dut_write_data;
+	assign dut_data = in_jedec ? dut_jedec_data : write_buf_data;
 	assign read_oe = !read && address[4];
 
 	bufif0(zif[1], low, low);
