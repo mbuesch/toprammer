@@ -3,8 +3,7 @@
 # Copyright (c) 2010-2021 Michael Buesch <m@bues.ch>
 # Licensed under the GNU/GPL v2+
 
-basedir="$(dirname "$0")"
-[ "$(echo -n "$basedir" | cut -c1)" = "/" ] || basedir="$PWD/$basedir"
+basedir="$(dirname "$(realpath "$0")")"
 
 srcdir="$basedir/src"
 bindir="$basedir/bin"

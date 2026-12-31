@@ -1,8 +1,6 @@
 #!/bin/sh
 
-srcdir="$(dirname "$0")"
-[ "$(echo "$srcdir" | cut -c1)" = '/' ] || srcdir="$PWD/$srcdir"
-
+srcdir="$(dirname "$(realpath "$0")")"
 srcdir="$srcdir" # git repos root
 
 die() { echo "$*"; exit 1; }

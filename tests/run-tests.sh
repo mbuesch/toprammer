@@ -2,8 +2,7 @@
 # Toprammer regression tests
 # Copyright (c) 2010-2012 Michael Buesch <m@bues.ch>
 
-basedir="$(dirname "$0")"
-[ "$(echo -n "$basedir" | cut -c1)" = "/" ] || basedir="$PWD/$basedir"
+basedir="$(dirname "$(realpath "$0")")"
 
 tmpdir="/tmp/toprammer-test-$$"
 
